@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>all-behaviour-rules – All 14 behaviour rule violations on one page</title>
+  <style>
+    /* ── Page layout ── */
+    body { font-family: sans-serif; padding: 24px; max-width: 920px; margin: 0 auto; }
+    h1 { font-size: 1.5rem; margin-bottom: 32px; }
+    h2 { font-size: 1rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #374151; border-bottom: 2px solid #e5e7eb; padding-bottom: 6px; margin: 40px 0 16px; }
+    .rule-section { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px 24px; margin-bottom: 8px; }
+
+    /* ── 1. accessible-name ── */
+    .an-form p { margin: 6px 0; }
+    .an-form input[type="text"],
+    .an-form input[type="email"] { padding: 6px 10px; font-size: 1rem; border: 1px solid #9ca3af; border-radius: 4px; }
+
+    /* ── 2. captions ── */
+    .captions-video { width: 100%; max-width: 480px; display: block; }
+
+    /* ── 3. contrast-image ── */
+    .ci-hero {
+      background: linear-gradient(135deg, #94a3b8 0%, #cbd5e1 100%);
+      padding: 32px 20px;
+      border-radius: 6px;
+    }
+    /* Light grey text over light grey/blue gradient — contrast ratio ~1.6:1, fails 4.5:1 */
+    .ci-hero p { margin: 0; color: #d1d5db; font-size: 1.1rem; font-weight: 700; }
+
+    /* ── 4. flash-motion ── */
+    @keyframes flash-violation {
+      0%   { background-color: #ef4444; }
+      50%  { background-color: #2563eb; }
+      100% { background-color: #ef4444; }
+    }
+    .fm-box {
+      width: 220px; height: 80px; border-radius: 6px;
+      animation: flash-violation 0.2s linear infinite;
+      animation-play-state: paused; /* paused by default — click to run */
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 700; font-size: 0.9rem; text-align: center;
+      background-color: #ef4444;
+    }
+    .fm-box.running { animation-play-state: running; }
+    .fm-controls { margin-top: 10px; display: flex; gap: 8px; }
+    .fm-controls button { padding: 6px 14px; cursor: pointer; font-size: 0.9rem; border-radius: 4px; border: 1px solid #d1d5db; }
+
+    /* ── 5. focus-visible ── */
+    .fv-nav { display: flex; gap: 10px; flex-wrap: wrap; }
+    /* VIOLATION: outline suppressed on :focus — no visible focus indicator */
+    .fv-nav a:focus,
+    .fv-nav button:focus { outline: none; box-shadow: none; }
+    .fv-nav a, .fv-nav button {
+      padding: 8px 16px; background: #3b82f6; color: #fff;
+      border: none; border-radius: 4px; text-decoration: none;
+      cursor: pointer; font-size: 1rem;
+    }
+
+    /* ── 6. forced-colors ── */
+    /* VIOLATION: hardcoded colors — in forced-colors (High Contrast) mode
+       all these will be overridden by the OS, destroying the visual design,
+       but more importantly the button border is the same as bg so the
+       button boundary disappears entirely */
+    .fc-card {
+      background: #1e3a5f;
+      color: #e2e8f0;
+      border: 2px solid #1e3a5f; /* invisible border — same as background */
+      padding: 16px;
+      border-radius: 6px;
+      max-width: 340px;
+    }
+    .fc-card p { margin: 0 0 12px; }
+    .fc-card button {
+      background: #3b82f6;
+      color: #fff;
+      border: none; /* no border — button boundary lost in forced-colors */
+      padding: 8px 16px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+
+    /* ── 7. hover-focus-content ── */
+    .hf-host { position: relative; display: inline-block; }
+    .hf-host .hf-tip {
+      display: none;
+      position: absolute;
+      top: -44px; left: 50%; transform: translateX(-50%);
+      background: #1e293b; color: #f8fafc;
+      padding: 5px 12px; border-radius: 4px;
+      white-space: nowrap; font-size: 0.85rem; z-index: 10;
+      /* pointer-events:none makes the tip itself not hoverable — disappears on entry */
+      pointer-events: none;
+    }
+    /* VIOLATION: only :hover triggers tip — :focus-within is NOT handled */
+    .hf-host:hover .hf-tip { display: block; }
+
+    /* ── 8. keyboard-trap ── */
+    .kt-trap {
+      border: 2px solid #dc2626; border-radius: 6px;
+      padding: 16px; max-width: 380px; background: #fef2f2;
+    }
+    .kt-trap label { display: block; font-weight: 600; margin: 6px 0 2px; }
+    .kt-trap input, .kt-trap select, .kt-trap button {
+      display: block; width: 100%; padding: 8px 10px;
+      box-sizing: border-box; font-size: 1rem; margin-bottom: 6px;
+    }
+
+    /* ── 9. live-region ── */
+    .lr-output {
+      background: #f3f4f6; border: 1px solid #d1d5db;
+      border-radius: 4px; padding: 10px 14px;
+      min-height: 36px; margin-top: 8px;
+    }
+
+    /* ── 10. modal-lifecycle ── */
+    .ml-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.5); z-index: 300;
+      justify-content: center; align-items: center;
+    }
+    .ml-overlay.open { display: flex; }
+    .ml-box {
+      background: #fff; border-radius: 8px;
+      padding: 24px; max-width: 400px; width: 90%;
+    }
+    .ml-box h3 { margin-top: 0; }
+
+    /* ── 11. reflow ── */
+    .rf-wrapper { overflow-x: auto; }
+    /* VIOLATION: fixed 700px width forces horizontal scrollbar at 320px viewport */
+    .rf-fixed {
+      width: 700px;
+      background: #fef9c3; border: 1px solid #fbbf24;
+      padding: 14px 18px; border-radius: 6px; font-size: 0.95rem;
+    }
+
+    /* ── 12. tab-order ── */
+    .to-list { list-style: none; padding: 0; display: flex; gap: 10px; flex-wrap: wrap; margin: 0; }
+    .to-list a {
+      padding: 8px 16px; background: #6366f1; color: #fff;
+      border-radius: 4px; text-decoration: none; font-size: 0.95rem;
+    }
+
+    /* ── 13. text-spacing ── */
+    .ts-box {
+      width: 160px; height: 100px; overflow: hidden; /* clips on spacing overrides */
+      border: 1px solid #9ca3af; border-radius: 4px;
+      padding: 8px; font-size: 1rem; line-height: 1.0;
+    }
+    .ts-sibling { margin: 0; color: #374151; }
+
+    /* ── 14. focus-obscured ── */
+    /* Self-contained scrollable container with internal sticky header */
+    .fo-container {
+      position: relative; height: 200px; overflow-y: scroll;
+      border: 2px solid #1e3a5f; border-radius: 6px;
+    }
+    .fo-sticky {
+      position: sticky; top: 0; z-index: 10;
+      background: #1e3a5f; color: #fff;
+      padding: 10px 16px; font-weight: 700; font-size: 0.9rem;
+    }
+    .fo-links { padding: 8px 16px 16px; }
+    .fo-links a { display: block; color: #1d4ed8; padding: 4px 0; }
+    .fo-links a:focus { outline: 3px solid #f59e0b; outline-offset: 2px; }
+
+    /* ── QA Info Panel ── (copy verbatim, do not modify) */
+    .qa-panel { font-family: system-ui,-apple-system,sans-serif; background: #0f172a; color: #e2e8f0; border-left: 4px solid #818cf8; padding: 16px 20px; margin: 0 0 24px; font-size: 0.875rem; line-height: 1.6; }
+    .qa-panel-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+    .qa-case-num { background: #818cf8; color: #0f172a; font-weight: 700; padding: 2px 10px; border-radius: 20px; font-size: 0.75rem; white-space: nowrap; }
+    .qa-rule-id { font-weight: 700; font-size: 1rem; color: #a5b4fc; font-family: monospace; }
+    .qa-panel dl { margin: 0; display: grid; grid-template-columns: max-content minmax(0,1fr); gap: 6px 16px; align-items: start; }
+    .qa-panel dd, .qa-panel a { overflow-wrap: break-word; min-width: 0; }
+    .qa-panel dt { font-weight: 600; color: #7dd3fc; white-space: nowrap; }
+    .qa-panel dd { margin: 0; }
+    .qa-panel code { background: #1e293b; padding: 1px 5px; border-radius: 3px; font-size: 0.8rem; color: #f9a8d4; font-family: monospace; }
+    .qa-panel ul { margin: 4px 0 0; padding-left: 18px; }
+    .qa-panel li { margin-bottom: 3px; }
+    .qa-error-tag { display: inline-block; background: #7f1d1d; color: #fca5a5; border-radius: 3px; padding: 1px 6px; font-size: 0.75rem; font-weight: 600; margin-right: 4px; white-space: nowrap; }
+    .qa-pass-tag { display: inline-block; background: #14532d; color: #86efac; border-radius: 3px; padding: 1px 6px; font-size: 0.75rem; font-weight: 600; margin-right: 4px; }
+    .qa-source-tag { display: inline-block; background: #1e3a5f; color: #93c5fd; border-radius: 3px; padding: 1px 6px; font-size: 0.75rem; font-weight: 600; margin-right: 4px; }
+    .qa-fp-tag { display: inline-block; background: #78350f; color: #fde68a; border-radius: 3px; padding: 1px 6px; font-size: 0.75rem; font-weight: 600; margin-right: 4px; white-space: nowrap; }
+  </style>
+</head>
+<body>
+
+<div class="qa-panel">
+  <div class="qa-panel-header">
+    <span class="qa-case-num">Case #18</span>
+    <span class="qa-rule-id">all-behaviour-rules</span>
+  </div>
+  <dl>
+    <dt>WCAG criteria</dt>
+    <dd>
+      1.2.2 Captions (Prerecorded) — A &nbsp;·&nbsp;
+      1.4.3 Contrast (Minimum) — AA &nbsp;·&nbsp;
+      1.4.10 Reflow — AA &nbsp;·&nbsp;
+      1.4.12 Text Spacing — AA &nbsp;·&nbsp;
+      1.4.13 Content on Hover or Focus — AA &nbsp;·&nbsp;
+      2.1.1 Keyboard — A &nbsp;·&nbsp;
+      2.1.2 No Keyboard Trap — A &nbsp;·&nbsp;
+      2.3.1 Three Flashes or Below Threshold — A &nbsp;·&nbsp;
+      2.4.3 Focus Order — A &nbsp;·&nbsp;
+      2.4.7 Focus Visible — AA &nbsp;·&nbsp;
+      2.4.11 Focus Not Obscured (Minimum) — AA &nbsp;·&nbsp;
+      4.1.2 Name, Role, Value — A &nbsp;·&nbsp;
+      4.1.3 Status Messages — AA
+    </dd>
+    <dt>Elements with errors</dt>
+    <dd>14 sections — one violation per behaviour rule</dd>
+    <dt>Issues</dt>
+    <dd><ul>
+      <li><span class="qa-error-tag">ERROR 4.1.2</span> <strong>accessible-name</strong> — Inputs identified only by adjacent plain text; no <code>&lt;label&gt;</code>, <code>aria-label</code>, or <code>aria-labelledby</code>. (F68)</li>
+      <li><span class="qa-error-tag">ERROR 1.2.2</span> <strong>captions</strong> — <code>&lt;video&gt;</code> has <code>autoplay</code> audio and no <code>&lt;track kind="captions"&gt;</code>.</li>
+      <li><span class="qa-error-tag">ERROR 1.4.3</span> <strong>contrast-image</strong> — Light grey text (<code>#d1d5db</code>) over a light blue-grey gradient — contrast ratio ~1.6:1, far below the 4.5:1 minimum.</li>
+      <li><span class="qa-error-tag">ERROR 2.3.1</span> <strong>flash-motion</strong> — CSS <code>@keyframes</code> animation cycles at 5 Hz (0.2 s period) — above the 3-flash-per-second threshold. (Paused by default; click "Run flash" to trigger.)</li>
+      <li><span class="qa-error-tag">ERROR 2.4.7</span> <strong>focus-visible</strong> — <code>:focus { outline: none; box-shadow: none; }</code> removes all browser-default focus indicators from interactive controls. (F55 / F78)</li>
+      <li><span class="qa-error-tag">ERROR 1.4.1</span> <strong>forced-colors</strong> — Card uses hardcoded <code>background:#1e3a5f</code> and button uses <code>border:none</code>. In Windows High Contrast / forced-colors mode the button boundary is lost and the card text may become invisible.</li>
+      <li><span class="qa-error-tag">ERROR 1.4.13 + 2.1.1</span> <strong>hover-focus-content</strong> — Tooltip activates only via CSS <code>:hover</code>; keyboard <code>:focus</code> does not trigger it. The tooltip also has <code>pointer-events:none</code> making it not hoverable. (F95 / SCR39)</li>
+      <li><span class="qa-error-tag">ERROR 2.1.2</span> <strong>keyboard-trap</strong> — <code>keydown</code> handler intercepts Tab/Shift+Tab and cycles focus within the form; no Escape or other mechanism to exit. (SC 2.1.2)</li>
+      <li><span class="qa-error-tag">ERROR 4.1.3</span> <strong>live-region</strong> — Script inserts content into the <code>div</code> then sets <code>aria-live="polite"</code> in the same synchronous task; the browser registers the attribute after the mutation — update is never announced. (ARIA22)</li>
+      <li><span class="qa-error-tag">ERROR 4.1.2</span> <strong>modal-lifecycle</strong> — Dialog overlay has no <code>role="dialog"</code>, no <code>aria-modal</code>, no <code>aria-labelledby</code>; focus is not moved inside on open; Tab escapes to page; Escape key does nothing; focus not returned to trigger on close.</li>
+      <li><span class="qa-error-tag">ERROR 1.4.10</span> <strong>reflow</strong> — <code>.rf-fixed</code> has <code>width:700px</code>. At a 320 CSS-pixel viewport width horizontal scrolling is required to read all content. (SC 1.4.10)</li>
+      <li><span class="qa-error-tag">ERROR 2.4.3</span> <strong>tab-order</strong> — <code>tabindex</code> values (3, 1, 4, 2) reorder Tab sequence to: Step 2 → Step 4 → Step 1 → Step 3 — the reverse of visual/DOM reading order. (F44)</li>
+      <li><span class="qa-error-tag">ERROR 1.4.12</span> <strong>text-spacing</strong> — Container is locked at <code>height:100px; overflow:hidden</code>. When line-height ≥ 1.5× and letter/word-spacing overrides are applied, text overflows the box and is clipped. (F104)</li>
+      <li><span class="qa-error-tag">ERROR 2.4.11</span> <strong>focus-obscured</strong> — A <code>position:sticky</code> nav bar inside a scrollable container paints over the first link's focus ring when Tab focus moves to it. (F110)</li>
+    </ul></dd>
+  </dl>
+</div>
+
+<h1>All Behaviour Rule Violations — 14 Rules on One Page</h1>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     1. ACCESSIBLE-NAME  (WCAG 4.1.2 — F68)
+════════════════════════════════════════════════════════════ -->
+<h2>1. accessible-name — inputs with no programmatic label (F68)</h2>
+<div class="rule-section">
+  <!-- VIOLATION: plain text adjacent to inputs, not <label> elements -->
+  <div class="an-form">
+    <p>
+      First name:
+      <input type="text" id="an-first" name="firstname">
+    </p>
+    <p>
+      Email address:
+      <input type="email" id="an-email" name="email">
+    </p>
+    <p>
+      Subscribe to newsletter
+      <input type="checkbox" id="an-news" name="newsletter">
+    </p>
+  </div>
+  <!-- The text "First name:", "Email address:", "Subscribe to newsletter"
+       are bare text nodes — not <label> elements, not referenced via
+       aria-labelledby, and no aria-label on the inputs.
+       All three inputs have an empty accessible name. -->
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     2. CAPTIONS  (WCAG 1.2.2)
+════════════════════════════════════════════════════════════ -->
+<h2>2. captions — video with audio and no captions track (SC 1.2.2)</h2>
+<div class="rule-section">
+  <!-- VIOLATION: autoplay video with an audio track and no <track kind="captions"> -->
+  <video class="captions-video" controls autoplay muted
+         src="data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb20=">
+    <!-- No <track kind="captions" ...> element present -->
+    Your browser does not support the video element.
+  </video>
+  <p><em>No caption track is provided. Any audio content is inaccessible to deaf users.</em></p>
+  <!-- The src is a minimal stub so the element is a real <video> without
+       a valid media stream — in a real page this would be a hosted video.
+       The key violation: no <track kind="captions"> child element. -->
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     3. CONTRAST-IMAGE  (WCAG 1.4.3)
+════════════════════════════════════════════════════════════ -->
+<h2>3. contrast-image — low-contrast text over gradient background (SC 1.4.3)</h2>
+<div class="rule-section">
+  <!-- VIOLATION: #d1d5db text on a #94a3b8–#cbd5e1 gradient
+       Approximate contrast ratios: ~1.5:1 to ~1.8:1 — far below 4.5:1 minimum -->
+  <div class="ci-hero">
+    <p>Welcome to our platform — sign up today for exclusive benefits.</p>
+    <p>Light grey text on a light grey-blue gradient fails minimum contrast.</p>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     4. FLASH-MOTION  (WCAG 2.3.1)
+════════════════════════════════════════════════════════════ -->
+<h2>4. flash-motion — CSS animation exceeding 3 flashes per second (SC 2.3.1)</h2>
+<div class="rule-section">
+  <!-- VIOLATION: animation-duration 0.2s = 5 cycles per second (5 Hz),
+       exceeding the 3-flash-per-second threshold.
+       Paused by default to prevent accidental seizure risk — click "Run flash" to demonstrate. -->
+  <div id="fm-box" class="fm-box">Flash area<br>(5 Hz cycle)</div>
+  <div class="fm-controls">
+    <button type="button" id="fm-run">Run flash (caution)</button>
+    <button type="button" id="fm-stop">Stop</button>
+  </div>
+  <p><em>When running: animation cycles red ↔ blue at 5 Hz — above the 3 Hz WCAG threshold.</em></p>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     5. FOCUS-VISIBLE  (WCAG 2.4.7 — F55 / F78)
+════════════════════════════════════════════════════════════ -->
+<h2>5. focus-visible — outline:none suppresses all focus indicators (F78)</h2>
+<div class="rule-section">
+  <!-- VIOLATION: :focus { outline: none; box-shadow: none; }
+       No alternative visual indicator is provided. -->
+  <nav aria-label="Site navigation (focus-visible violation)">
+    <div class="fv-nav">
+      <a href="#home">Home</a>
+      <a href="#products">Products</a>
+      <button type="button">Sign in</button>
+      <button type="button">Get started</button>
+    </div>
+  </nav>
+  <p><em>Tab through the links and buttons — no focus ring or any other indicator appears.</em></p>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     6. FORCED-COLORS  (WCAG 1.4.1 / SC 1.4.3)
+════════════════════════════════════════════════════════════ -->
+<h2>6. forced-colors — hardcoded palette breaks High Contrast mode (SC 1.4.1)</h2>
+<div class="rule-section">
+  <!-- VIOLATION: all colours are hardcoded with no @media (forced-colors) override
+       and no forced-color-adjust:none safeguard on meaningful graphics.
+       In forced-colors / Windows High Contrast mode:
+       - Card background and border merge (border:#1e3a5f === background:#1e3a5f)
+       - Button has border:none → its boundary disappears entirely
+       - Text colour contrast relies entirely on hardcoded values, not system colours -->
+  <div class="fc-card">
+    <p>This card uses hardcoded background and text colours with no forced-colors fallback.</p>
+    <button type="button">Call to action</button>
+    <!-- No @media (forced-colors) block anywhere in this file -->
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     7. HOVER-FOCUS-CONTENT  (WCAG 1.4.13 + 2.1.1 — F95 / SCR39)
+════════════════════════════════════════════════════════════ -->
+<h2>7. hover-focus-content — CSS :hover-only tooltip, not keyboard-accessible (F95)</h2>
+<div class="rule-section">
+  <!-- VIOLATION 1: tooltip is shown only on CSS :hover — :focus-within is not handled.
+       A keyboard user tabbing to the link never sees the tooltip.
+       VIOLATION 2: pointer-events:none on .hf-tip means the tooltip vanishes
+       the moment the pointer moves over it — not "hoverable" per 1.4.13. -->
+  <p>
+    For more information see
+    <span class="hf-host">
+      <a href="#wcag" id="hf-link">WCAG 2.2
+        <span class="hf-tip" role="tooltip" id="hf-tip">
+          Web Content Accessibility Guidelines — the W3C standard for web accessibility.
+        </span>
+      </a>
+    </span>
+    compliance requirements.
+  </p>
+  <p><em>Hover over "WCAG 2.2" to see the tooltip. Tab to it — the tooltip does not appear.</em></p>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     8. KEYBOARD-TRAP  (WCAG 2.1.2)
+════════════════════════════════════════════════════════════ -->
+<h2>8. keyboard-trap — Tab/Shift+Tab intercepted, focus cannot leave form (SC 2.1.2)</h2>
+<div class="rule-section">
+  <!-- VIOLATION: keydown handler (see <script>) intercepts Tab/Shift+Tab and
+       cycles focus within the form. No Escape key, no other exit mechanism. -->
+  <section id="kt-trap" class="kt-trap" aria-label="Trapping contact form (violation)">
+    <label for="kt-name">Full name</label>
+    <input type="text" id="kt-name" placeholder="Jane Smith">
+    <label for="kt-email">Email</label>
+    <input type="email" id="kt-email" placeholder="jane@example.com">
+    <label for="kt-country">Country</label>
+    <select id="kt-country">
+      <option>-- Select --</option>
+      <option>United Kingdom</option>
+      <option>United States</option>
+    </select>
+    <button type="submit">Submit</button>
+  </section>
+  <p><em>Tab into the form above — Tab/Shift+Tab will cycle within it forever. No way out.</em></p>
+  <p><a href="#kt-escape-link">This link is unreachable via keyboard once you enter the form above</a></p>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     9. LIVE-REGION  (WCAG 4.1.3 — ARIA22)
+════════════════════════════════════════════════════════════ -->
+<h2>9. live-region — aria-live set after content insertion (ARIA22)</h2>
+<div class="rule-section">
+  <!-- VIOLATION: the script inserts content then sets aria-live in the same
+       synchronous task. The browser registers the live attribute AFTER the
+       DOM mutation — the update is never announced by screen readers. -->
+  <button id="lr-btn" type="button">Load search results</button>
+  <div id="lr-region" class="lr-output">Waiting…</div>
+  <p><em>Click the button — the status text updates but no announcement fires because
+     <code>aria-live</code> is set after content insertion.</em></p>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     10. MODAL-LIFECYCLE  (WCAG 2.1.2 + 2.4.3 + 4.1.2)
+════════════════════════════════════════════════════════════ -->
+<h2>10. modal-lifecycle — broken dialog: no ARIA role, no focus management, no Escape (ARIA dialog)</h2>
+<div class="rule-section">
+  <!-- VIOLATION: five failures —
+       (a) overlay has no role="dialog" and no aria-modal="true"
+       (b) opening does not move focus into the dialog
+       (c) Tab walks out of the modal into the page
+       (d) Escape key does nothing
+       (e) close does not return focus to the trigger button -->
+  <button id="ml-open" type="button">Open dialog (broken)</button>
+  <p>
+    <button type="button">Page button A — reachable via Tab while modal is open</button>
+    <button type="button">Page button B — reachable via Tab while modal is open</button>
+  </p>
+</div>
+
+<!-- Broken modal overlay — no role, no aria-modal, no focus management -->
+<div id="ml-overlay" class="ml-overlay" aria-hidden="true">
+  <div class="ml-box">
+    <!-- Missing: role="dialog" aria-modal="true" aria-labelledby="ml-title" -->
+    <h3 id="ml-title">Broken Dialog</h3>
+    <p>No ARIA role, no focus trap, no Escape handler, focus not returned on close.</p>
+    <input type="text" placeholder="A field inside the dialog">
+    <br><br>
+    <a href="#link-in-modal">A link inside the dialog</a>
+    <br><br>
+    <button id="ml-close" type="button">Close</button>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     11. REFLOW  (WCAG 1.4.10)
+════════════════════════════════════════════════════════════ -->
+<h2>11. reflow — fixed 700px wide container forces horizontal scroll at 320px (SC 1.4.10)</h2>
+<div class="rule-section">
+  <!-- VIOLATION: .rf-fixed is width:700px — at a 320 CSS-pixel viewport
+       the user must scroll horizontally to read the content. -->
+  <div class="rf-wrapper">
+    <div class="rf-fixed">
+      This box has a fixed width of 700 pixels. When viewed at the 320 CSS-pixel viewport
+      width required by WCAG 1.4.10, the page gains a horizontal scrollbar and the user
+      must scroll sideways to read this sentence — a clear reflow failure. All meaningful
+      content must reflow into a single column without horizontal scrolling at 320px.
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     12. TAB-ORDER  (WCAG 2.4.3 — F44)
+════════════════════════════════════════════════════════════ -->
+<h2>12. tab-order — positive tabindex values scramble focus sequence (F44)</h2>
+<div class="rule-section">
+  <!-- VIOLATION: DOM order is Step 1 → 2 → 3 → 4, but tabindex values
+       (3, 1, 4, 2) force Tab sequence to: Step 2 → Step 4 → Step 1 → Step 3
+       — completely at odds with visual/reading order. -->
+  <ol class="to-list">
+    <li><a href="#step1" tabindex="3">Step 1</a></li>
+    <li><a href="#step2" tabindex="1">Step 2</a></li>
+    <li><a href="#step3" tabindex="4">Step 3</a></li>
+    <li><a href="#step4" tabindex="2">Step 4</a></li>
+  </ol>
+  <p><em>Tab through the links — focus visits them in the order: Step 2, Step 4, Step 1, Step 3.</em></p>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     13. TEXT-SPACING  (WCAG 1.4.12 — F104)
+════════════════════════════════════════════════════════════ -->
+<h2>13. text-spacing — fixed height + overflow:hidden clips text under spacing overrides (F104)</h2>
+<div class="rule-section">
+  <!-- VIOLATION: container is locked to height:100px with overflow:hidden.
+       When a user stylesheet or browser extension applies:
+         line-height: 1.5× font-size
+         letter-spacing: 0.12em
+         word-spacing: 0.16em
+       the paragraph grows taller than the box and is clipped. -->
+  <div class="ts-box">
+    <p style="margin:0;">Now is the time for all good people to come to the aid of their country.</p>
+  </div>
+  <p class="ts-sibling">The quick brown fox jumps over the lazy dog.</p>
+  <p><em>Apply text-spacing overrides (line-height 1.5, letter-spacing 0.12em, word-spacing 0.16em) —
+     the paragraph above is clipped and collides with the paragraph below.</em></p>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     14. FOCUS-OBSCURED  (WCAG 2.4.11 — F110)
+════════════════════════════════════════════════════════════ -->
+<h2>14. focus-obscured — sticky nav inside scrollable container covers focused links (F110)</h2>
+<div class="rule-section">
+  <!-- VIOLATION: .fo-sticky is position:sticky; top:0 within .fo-container.
+       When the container is scrolled to the top (default) and the user
+       Tabs to the first link, the sticky bar overlaps it — the focus
+       ring is fully painted under the sticky layer. -->
+  <div class="fo-container" tabindex="0" aria-label="Article list (scrollable)">
+    <div class="fo-sticky" aria-hidden="true">Sticky Section Header</div>
+    <div class="fo-links">
+      <!-- These links are directly beneath the sticky header at scroll-top —
+           Tab focus moves to them while the sticky bar obscures the focus ring -->
+      <a href="#art-1">Article 1 — focus ring obscured by sticky header above</a>
+      <a href="#art-2">Article 2 — partially obscured depending on scroll position</a>
+      <a href="#art-3">Article 3 — visible once scrolled past the first two</a>
+      <a href="#art-4">Article 4 — visible</a>
+      <a href="#art-5">Article 5 — visible</a>
+    </div>
+  </div>
+  <p><em>Tab into the scrollable area and press Tab again — the first link's focus ring is painted
+     under the sticky "Sticky Section Header" bar.</em></p>
+</div>
+
+
+<script>
+  /* ── 4. flash-motion controls ── */
+  var fmBox = document.getElementById('fm-box');
+  document.getElementById('fm-run').addEventListener('click', function () {
+    fmBox.classList.add('running');
+  });
+  document.getElementById('fm-stop').addEventListener('click', function () {
+    fmBox.classList.remove('running');
+  });
+
+  /* ── 8. keyboard-trap ── */
+  var trapSection = document.getElementById('kt-trap');
+  trapSection.addEventListener('keydown', function (e) {
+    if (e.key !== 'Tab') return;
+    var focusable = Array.from(
+      trapSection.querySelectorAll('input, select, button, a[href]')
+    ).filter(function (el) { return !el.disabled && el.offsetParent !== null; });
+    if (focusable.length === 0) return;
+    var first = focusable[0];
+    var last  = focusable[focusable.length - 1];
+    if (e.shiftKey) {
+      if (document.activeElement === first) { e.preventDefault(); last.focus(); }
+    } else {
+      if (document.activeElement === last)  { e.preventDefault(); first.focus(); }
+    }
+    /* MISSING: no Escape key or other mechanism to exit the section */
+  });
+
+  /* ── 9. live-region ── */
+  document.getElementById('lr-btn').addEventListener('click', function () {
+    var region = document.getElementById('lr-region');
+    region.textContent = '12 results found.'; /* content inserted first */
+    region.setAttribute('aria-live', 'polite'); /* live attr set second — too late */
+  });
+
+  /* ── 10. modal-lifecycle ── */
+  var mlOpen    = document.getElementById('ml-open');
+  var mlOverlay = document.getElementById('ml-overlay');
+  var mlClose   = document.getElementById('ml-close');
+
+  mlOpen.addEventListener('click', function () {
+    mlOverlay.classList.add('open');
+    mlOverlay.removeAttribute('aria-hidden');
+    /* MISSING: focus not moved inside dialog */
+    /* MISSING: background content not made inert */
+    /* MISSING: Escape key handler */
+  });
+
+  mlClose.addEventListener('click', function () {
+    mlOverlay.classList.remove('open');
+    mlOverlay.setAttribute('aria-hidden', 'true');
+    /* MISSING: mlOpen.focus() — focus not returned to trigger */
+  });
+</script>
+</body>
+</html>
