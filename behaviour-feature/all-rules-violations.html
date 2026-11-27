@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>all-behaviour-rules – All 18 behaviour rule violations on one page</title>
+  <title>all-behaviour-rules – All 27 behaviour rule violations on one page</title>
   <style>
     /* ── Page layout ── */
     body { font-family: sans-serif; padding: 24px; max-width: 920px; margin: 0 auto; }
@@ -201,6 +201,51 @@
     .fo-links a { display: block; color: #1d4ed8; padding: 4px 0; }
     .fo-links a:focus { outline: 3px solid #f59e0b; outline-offset: 2px; }
 
+    /* ── 19–21. accessible-name extras ── */
+    .an3-icon-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 44px; height: 44px; background: #f0f0f0;
+      border: 1px solid #ccc; border-radius: 4px; cursor: pointer;
+      font-size: 1.4rem; margin: 4px;
+    }
+    .an3-icon-btn:focus { outline: 3px solid #1a73e8; }
+    .an3-search input[type="text"] { padding: 7px 10px; font-size: 1rem; width: 200px; }
+    .an3-search input[type="submit"] { padding: 7px 14px; font-size: 1rem; cursor: pointer; }
+
+    /* ── 22. hover-focus-content — no Escape dismiss ── */
+    .hf3-host { position: relative; display: inline-block; }
+    .hf3-tip {
+      display: none; position: absolute;
+      top: calc(100% + 6px); left: 0;
+      background: #4c1d95; color: #fff;
+      padding: 6px 12px; border-radius: 4px;
+      white-space: nowrap; font-size: 0.85rem; z-index: 10;
+      pointer-events: auto;
+    }
+
+    /* ── 23. hover-focus-content — hover-only popover/menu ── */
+    .hpo-wrap { position: relative; display: inline-block; }
+    .hpo-btn { padding: 8px 16px; cursor: pointer; border: 1px solid #d1d5db; border-radius: 4px; background: #f9fafb; font-size: 0.95rem; }
+    .hpo-menu {
+      display: none; position: absolute;
+      top: calc(100% + 4px); left: 0;
+      background: #fff; border: 1px solid #d1d5db;
+      border-radius: 6px; padding: 8px 0;
+      box-shadow: 0 2px 8px rgba(0,0,0,.15); z-index: 10; min-width: 160px;
+    }
+    .hpo-menu button { display: block; width: 100%; padding: 8px 16px; text-align: left; background: none; border: none; cursor: pointer; font-size: 0.95rem; }
+    .hpo-menu button:hover { background: #f3f4f6; }
+    /* VIOLATION: only CSS :hover opens the menu — keyboard focus on .hpo-btn never reveals it */
+    .hpo-wrap:hover .hpo-menu { display: block; }
+
+    /* ── 27. focus-visible — custom element outline:none ── */
+    focus-custom-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 10px 20px; background: #4a90d9; color: #fff;
+      border-radius: 4px; cursor: pointer; margin: 4px; font-size: 1rem;
+    }
+    focus-custom-btn:focus { outline: none; /* VIOLATION: no visible focus indicator */ }
+
     /* ── QA Info Panel ── (copy verbatim, do not modify) */
     .qa-panel { font-family: system-ui,-apple-system,sans-serif; background: #0f172a; color: #e2e8f0; border-left: 4px solid #818cf8; padding: 16px 20px; margin: 0 0 24px; font-size: 0.875rem; line-height: 1.6; }
     .qa-panel-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
@@ -241,12 +286,13 @@
       2.4.3 Focus Order — A &nbsp;·&nbsp;
       2.4.7 Focus Visible — AA &nbsp;·&nbsp;
       2.4.11 Focus Not Obscured (Minimum) — AA &nbsp;·&nbsp;
+      2.4.13 Focus Appearance — AAA &nbsp;·&nbsp;
       2.5.3 Label in Name — A &nbsp;·&nbsp;
       4.1.2 Name, Role, Value — A &nbsp;·&nbsp;
       4.1.3 Status Messages — AA
     </dd>
     <dt>Elements with errors</dt>
-    <dd>18 sections — one violation per behaviour rule</dd>
+    <dd>27 sections — one violation per behaviour rule</dd>
     <dt>Issues</dt>
     <dd><ul>
       <li><span class="qa-error-tag">ERROR 4.1.2</span> <strong>accessible-name</strong> — Inputs identified only by adjacent plain text; no <code>&lt;label&gt;</code>, <code>aria-label</code>, or <code>aria-labelledby</code>. (F68)</li>
@@ -267,11 +313,20 @@
       <li><span class="qa-error-tag">ERROR 2.5.3</span> <strong>accessible-name (Label in Name)</strong> — Buttons carry <code>aria-label</code> values that do not contain the visible button text, so speech-input commands like "click Delete account" cannot match. (F96)</li>
       <li><span class="qa-error-tag">ERROR 1.4.13</span> <strong>hover-focus-content (auto-dismiss)</strong> — Tooltip auto-dismisses after 2 s regardless of pointer or focus position, violating the "persistent" requirement of SC 1.4.13.</li>
       <li><span class="qa-error-tag">ERROR 1.4.11</span> <strong>focus-visible (low-contrast indicator)</strong> — Custom <code>:focus</code> style is <code>1px dotted #bfbfbf</code> on a white background — contrast ratio ≈ 1.3:1, below the 3:1 minimum for non-text visual indicators. (SC 1.4.11 / 2.4.7)</li>
+      <li><span class="qa-error-tag">ERROR 4.1.2</span> <strong>accessible-name — &lt;label&gt; not linked</strong> — <code>&lt;label&gt;</code> elements have no <code>for</code> attribute and inputs have no <code>id</code>; adjacent siblings only — no programmatic association. (F68 Example B)</li>
+      <li><span class="qa-error-tag">ERROR 4.1.2</span> <strong>accessible-name — search input, no label of any kind</strong> — Text input has no <code>&lt;label&gt;</code>, no <code>aria-label</code>, no <code>aria-labelledby</code>, no <code>title</code>; only a <code>value</code> attribute, which is not a valid name source. (F68 Example C)</li>
+      <li><span class="qa-error-tag">ERROR 4.1.2</span> <strong>accessible-name — icon buttons</strong> — Emoji icon buttons have no <code>aria-label</code> or text content; one has <code>aria-labelledby</code> pointing to a non-existent ID. All resolve to empty accessible names.</li>
+      <li><span class="qa-error-tag">ERROR 1.4.13</span> <strong>hover-focus-content — no Escape to dismiss</strong> — Tooltip shows on hover/focus but has no Escape-key handler; users cannot dismiss without moving the pointer or losing focus. (F95 — dismissible requirement)</li>
+      <li><span class="qa-error-tag">ERROR 2.1.1</span> <strong>hover-focus-content — hover-only popover</strong> — Options menu is revealed only by CSS <code>:hover</code>; keyboard focus on the trigger never opens it. Edit, Duplicate, Delete are unreachable by keyboard.</li>
+      <li><span class="qa-error-tag">ERROR 2.4.7</span> <strong>focus-visible — submit button <code>onFocus="this.blur()"</code></strong> — Focus is immediately removed the moment the button receives it; focused and unfocused states are pixel-identical. (F55 Example A)</li>
+      <li><span class="qa-error-tag">ERROR 2.4.7</span> <strong>focus-visible — image link <code>onFocus="this.blur()"</code></strong> — Same F55 pattern on an image link; keyboard Tab skips over it without any visible indication. (F55 Example B)</li>
+      <li><span class="qa-error-tag">ERROR 2.4.7</span> <strong>focus-visible — anchor conditional blur</strong> — <code>onfocus="if(this.blur)this.blur();"</code> is always truthy in modern browsers; functionally identical to unconditional blur. (F55 Example C)</li>
+      <li><span class="qa-error-tag">ERROR 2.4.7</span> <strong>focus-visible — custom element <code>outline:none</code></strong> — <code>&lt;focus-custom-btn&gt;:focus { outline:none }</code> removes all indicator on a custom-element button; no alternative visual state is provided. (SC 2.4.7)</li>
     </ul></dd>
   </dl>
 </div>
 
-<h1>All Behaviour Rule Violations — 18 Rules on One Page</h1>
+<h1>All Behaviour Rule Violations — 27 Sections on One Page</h1>
 
 
 <!-- ═══════════════════════════════════════════════════════
@@ -657,6 +712,187 @@
 </div>
 
 
+<!-- ═══════════════════════════════════════════════════════
+     19. ACCESSIBLE-NAME — label not linked to input  (WCAG 4.1.2 — F68 Example B)
+════════════════════════════════════════════════════════════ -->
+<h2>19. accessible-name — &lt;label&gt; present but not linked to input (F68 Example B)</h2>
+<div class="rule-section">
+  <!-- VIOLATION: <label> elements exist but have no for= attribute;
+       the <input> elements have no id= attribute.
+       The two are adjacent siblings but have no programmatic association —
+       Chrome's accessible-name computation returns an empty string for both inputs. -->
+  <form>
+    <p>
+      <label>First Name</label>
+      <input type="text" name="firstname-b">
+      <label>Last Name</label>
+      <input type="text" name="lastname-b">
+    </p>
+  </form>
+  <p><em>Labels are visible but their <code>for</code> attributes are absent —
+     a screen reader announces the inputs without any name.</em></p>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     20. ACCESSIBLE-NAME — search input, no label of any kind  (WCAG 4.1.2 — F68 Example C)
+════════════════════════════════════════════════════════════ -->
+<h2>20. accessible-name — search input with no label of any kind (F68 Example C)</h2>
+<div class="rule-section">
+  <!-- VIOLATION: the text input has no <label>, no aria-label, no aria-labelledby,
+       and no title attribute. The only "hint" is the value attribute, which is
+       not a valid accessible-name source per the accessible name computation algorithm.
+       Chrome reports an empty string as the accessible name. -->
+  <div class="an3-search">
+    <input type="text" id="an3-search-field" value="Type your search here">
+    <input type="submit" value="Search">
+  </div>
+  <p><em>No label of any kind is attached to the search field — the accessible name is empty.</em></p>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     21. ACCESSIBLE-NAME — icon buttons, empty accessible name  (WCAG 4.1.2)
+════════════════════════════════════════════════════════════ -->
+<h2>21. accessible-name — emoji icon buttons with empty accessible name</h2>
+<div class="rule-section">
+  <!-- VIOLATION A: role=button elements whose only content is an emoji character —
+       emoji are stripped or rendered as a pictographic glyph by most AT;
+       no aria-label is present, so the accessible name is empty. -->
+  <div>
+    <span class="an3-icon-btn" tabindex="0" role="button">🔍</span>
+    <span class="an3-icon-btn" tabindex="0" role="button">✏️</span>
+    <span class="an3-icon-btn" tabindex="0" role="button">🗑️</span>
+  </div>
+  <!-- VIOLATION B: aria-labelledby references a non-existent ID — resolves to nothing -->
+  <div style="margin-top:10px;">
+    <span class="an3-icon-btn" tabindex="0" role="button" aria-labelledby="ghost-id-21">💾</span>
+    <span style="font-size:0.85rem; color:#6b7280;">← <code>aria-labelledby="ghost-id-21"</code> — element does not exist</span>
+  </div>
+  <p><em>All four buttons have an empty or unresolvable accessible name.</em></p>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     22. HOVER-FOCUS-CONTENT — no Escape key handler  (WCAG 1.4.13 — F95)
+════════════════════════════════════════════════════════════ -->
+<h2>22. hover-focus-content — tooltip appears but no Escape key to dismiss (F95 — dismissible)</h2>
+<div class="rule-section">
+  <!-- VIOLATION SC 1.4.13 "Dismissible" requirement:
+       The tooltip shows on hover and focus, but no Escape key handler is present.
+       Users who need to dismiss the tooltip (e.g. screen-magnification users who need
+       to pan the viewport to read content obscured by the tip) cannot do so
+       without moving the pointer away or losing focus. -->
+  <p>
+    <span class="hf3-host">
+      <a href="#wcag-aria" id="hf3-trigger" aria-describedby="hf3-tip">WAI-ARIA</a>
+      <span class="hf3-tip" role="tooltip" id="hf3-tip">
+        Accessible Rich Internet Applications — W3C spec for custom widget semantics.
+      </span>
+    </span>
+    roles and properties.
+  </p>
+  <p><em>Hover or focus the link — the tooltip appears. Press Escape — nothing happens.</em></p>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     23. HOVER-FOCUS-CONTENT — hover-only popover, keyboard-inaccessible  (WCAG 2.1.1)
+════════════════════════════════════════════════════════════ -->
+<h2>23. hover-focus-content — hover-only options popover, keyboard cannot reveal it (SC 2.1.1)</h2>
+<div class="rule-section">
+  <!-- VIOLATION SC 2.1.1: the menu is opened only by CSS :hover on .hpo-wrap.
+       Keyboard focus on the trigger button never causes the menu to appear —
+       Edit, Duplicate, and Delete are entirely unreachable without a pointer device. -->
+  <div class="hpo-wrap">
+    <button type="button" class="hpo-btn">Hover for options</button>
+    <div class="hpo-menu" role="menu" aria-label="Item options">
+      <button type="button" role="menuitem">Edit</button>
+      <button type="button" role="menuitem">Duplicate</button>
+      <button type="button" role="menuitem">Delete</button>
+    </div>
+  </div>
+  <p><em>Tab to "Hover for options" and press Space/Enter — the menu stays hidden.
+     Only hovering with a pointer reveals it.</em></p>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     24. FOCUS-VISIBLE — submit button onFocus=this.blur()  (WCAG 2.4.7 — F55 A)
+════════════════════════════════════════════════════════════ -->
+<h2>24. focus-visible — submit button uses onFocus="this.blur()" to skip focus (F55 A)</h2>
+<div class="rule-section">
+  <!-- VIOLATION SC 2.4.7 / F55:
+       The onfocus handler calls this.blur() unconditionally.
+       The moment the button receives keyboard focus it immediately loses it —
+       the focused and unfocused rendering are pixel-identical; no indicator is ever shown. -->
+  <form>
+    <label for="fv3-q">Search</label>
+    <input type="text" id="fv3-q" name="q">
+    <input type="submit" id="fv3-submit" value="Search"
+           onFocus="this.blur();">
+  </form>
+  <p><em>Tab into the search field, then Tab again — the Submit button is skipped over
+     without any visible focus indicator.</em></p>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     25. FOCUS-VISIBLE — image link onFocus=this.blur()  (WCAG 2.4.7 — F55 B)
+════════════════════════════════════════════════════════════ -->
+<h2>25. focus-visible — image link uses onFocus="this.blur()" to remove focus (F55 B)</h2>
+<div class="rule-section">
+  <!-- VIOLATION SC 2.4.7 / F55:
+       Same F55 pattern applied to an image link. Tab focus is transferred away
+       the instant it arrives; the link is effectively unreachable by keyboard. -->
+  <p>
+    <a id="fv4-link" onFocus="this.blur();" href="#page">
+      <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='44'%3E%3Crect width='140' height='44' rx='4' fill='%231a73e8'/%3E%3Ctext x='12' y='28' fill='white' font-family='sans-serif' font-size='15'%3EGo to page%3C/text%3E%3C/svg%3E"
+           alt="Go to page">
+    </a>
+  </p>
+  <p><em>Tab to the image link — focus jumps straight past it; no focus ring ever appears.</em></p>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     26. FOCUS-VISIBLE — anchor conditional blur  (WCAG 2.4.7 — F55 C)
+════════════════════════════════════════════════════════════ -->
+<h2>26. focus-visible — anchor uses conditional onfocus="if(this.blur)this.blur();" (F55 C)</h2>
+<div class="rule-section">
+  <!-- VIOLATION SC 2.4.7 / F55:
+       The guard "if(this.blur)" checks whether the .blur method exists, which is
+       always true in modern browsers — this is functionally identical to an unconditional
+       this.blur() call. The anchor is unreachable via keyboard. -->
+  <p>Read more about
+    <a id="fv5-anchor" href="#link"
+       onfocus="if(this.blur)this.blur();">accessibility guidelines</a>
+    on the W3C website.
+  </p>
+  <p><em>Tab to "accessibility guidelines" — the guard condition is always truthy;
+     the link blurs itself unconditionally. No focus indicator is shown.</em></p>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     27. FOCUS-VISIBLE — custom element outline:none  (WCAG 2.4.7)
+════════════════════════════════════════════════════════════ -->
+<h2>27. focus-visible — custom element button with outline:none on :focus (SC 2.4.7)</h2>
+<div class="rule-section">
+  <!-- VIOLATION SC 2.4.7: custom element <focus-custom-btn> removes all focus
+       indication via focus-custom-btn:focus { outline: none }. No alternative
+       visual state (box-shadow, background change, border change) is provided.
+       Keyboard users receive no feedback when focus lands on these buttons. -->
+  <div>
+    <focus-custom-btn tabindex="0">Submit</focus-custom-btn>
+    <focus-custom-btn tabindex="0">Cancel</focus-custom-btn>
+    <focus-custom-btn tabindex="0">Reset</focus-custom-btn>
+  </div>
+  <p><em>Tab through the buttons — no outline or any other focus indicator appears
+     on the custom elements.</em></p>
+</div>
+
+
 <script>
   /* ── 4. flash-motion controls ── */
   var fmBox = document.getElementById('fm-box');
@@ -725,6 +961,28 @@
     trigger.addEventListener('mouseenter', showTip);
     trigger.addEventListener('focus',      showTip);
   })();
+
+  /* ── 22. hover-focus-content — no Escape dismiss ── */
+  (function () {
+    var t22 = document.getElementById('hf3-trigger');
+    var p22 = document.getElementById('hf3-tip');
+    t22.addEventListener('mouseenter', function () { p22.style.display = 'block'; });
+    t22.addEventListener('mouseleave', function () { p22.style.display = 'none';  });
+    t22.addEventListener('focus',      function () { p22.style.display = 'block'; });
+    t22.addEventListener('blur',       function () { p22.style.display = 'none';  });
+    /* MISSING: Escape key handler — no way to dismiss without moving pointer/focus */
+  })();
+
+  /* ── 27. focus-visible — custom element outline:none ── */
+  customElements.define('focus-custom-btn', class extends HTMLElement {
+    connectedCallback() {
+      if (!this.hasAttribute('role'))     this.setAttribute('role', 'button');
+      if (!this.hasAttribute('tabindex')) this.setAttribute('tabindex', '0');
+      this.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') this.click();
+      }.bind(this));
+    }
+  });
 </script>
 </body>
 </html>
