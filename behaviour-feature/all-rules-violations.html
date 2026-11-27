@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>all-behaviour-rules – All 14 behaviour rule violations on one page</title>
+  <title>all-behaviour-rules – All 18 behaviour rule violations on one page</title>
   <style>
     /* ── Page layout ── */
     body { font-family: sans-serif; padding: 24px; max-width: 920px; margin: 0 auto; }
@@ -150,6 +150,42 @@
     }
     .ts-sibling { margin: 0; color: #374151; }
 
+    /* ── 15. scrollable-region-focusable ── */
+    .srf-scroll-region {
+      height: 120px; overflow-y: auto;
+      border: 1px solid #9ca3af; border-radius: 4px;
+      padding: 10px 14px; font-size: 0.95rem;
+      /* VIOLATION: no tabindex="0" — keyboard users cannot scroll */
+    }
+
+    /* ── 16. accessible-name (Label in Name, SC 2.5.3) ── */
+    .an2-row { margin: 8px 0; display: flex; align-items: center; gap: 10px; }
+    .an2-row button {
+      padding: 8px 18px; background: #0f766e; color: #fff;
+      border: none; border-radius: 4px; cursor: pointer; font-size: 1rem;
+    }
+
+    /* ── 17. hover-focus-content (auto-dismiss, SC 1.4.13) ── */
+    .hf2-host { position: relative; display: inline-block; }
+    .hf2-tip {
+      display: none;
+      position: absolute;
+      top: -50px; left: 0;
+      background: #1e293b; color: #f8fafc;
+      padding: 6px 12px; border-radius: 4px;
+      white-space: nowrap; font-size: 0.85rem; z-index: 10;
+    }
+    .hf2-tip.visible { display: block; }
+
+    /* ── 18. focus-visible (insufficient contrast indicator) ── */
+    .fv2-nav { display: flex; gap: 10px; flex-wrap: wrap; }
+    .fv2-nav a {
+      padding: 8px 16px; background: #fff; color: #374151;
+      border: 1px solid #d1d5db; border-radius: 4px; text-decoration: none; font-size: 1rem;
+    }
+    /* VIOLATION: 1px dotted #bfbfbf on #fff ≈ 1.3:1 contrast — below 3:1 minimum (1.4.11) */
+    .fv2-nav a:focus { outline: 1px dotted #bfbfbf; outline-offset: 1px; }
+
     /* ── 14. focus-obscured ── */
     /* Self-contained scrollable container with internal sticky header */
     .fo-container {
@@ -196,6 +232,7 @@
       1.2.2 Captions (Prerecorded) — A &nbsp;·&nbsp;
       1.4.3 Contrast (Minimum) — AA &nbsp;·&nbsp;
       1.4.10 Reflow — AA &nbsp;·&nbsp;
+      1.4.11 Non-text Contrast — AA &nbsp;·&nbsp;
       1.4.12 Text Spacing — AA &nbsp;·&nbsp;
       1.4.13 Content on Hover or Focus — AA &nbsp;·&nbsp;
       2.1.1 Keyboard — A &nbsp;·&nbsp;
@@ -204,11 +241,12 @@
       2.4.3 Focus Order — A &nbsp;·&nbsp;
       2.4.7 Focus Visible — AA &nbsp;·&nbsp;
       2.4.11 Focus Not Obscured (Minimum) — AA &nbsp;·&nbsp;
+      2.5.3 Label in Name — A &nbsp;·&nbsp;
       4.1.2 Name, Role, Value — A &nbsp;·&nbsp;
       4.1.3 Status Messages — AA
     </dd>
     <dt>Elements with errors</dt>
-    <dd>14 sections — one violation per behaviour rule</dd>
+    <dd>18 sections — one violation per behaviour rule</dd>
     <dt>Issues</dt>
     <dd><ul>
       <li><span class="qa-error-tag">ERROR 4.1.2</span> <strong>accessible-name</strong> — Inputs identified only by adjacent plain text; no <code>&lt;label&gt;</code>, <code>aria-label</code>, or <code>aria-labelledby</code>. (F68)</li>
@@ -225,11 +263,15 @@
       <li><span class="qa-error-tag">ERROR 2.4.3</span> <strong>tab-order</strong> — <code>tabindex</code> values (3, 1, 4, 2) reorder Tab sequence to: Step 2 → Step 4 → Step 1 → Step 3 — the reverse of visual/DOM reading order. (F44)</li>
       <li><span class="qa-error-tag">ERROR 1.4.12</span> <strong>text-spacing</strong> — Container is locked at <code>height:100px; overflow:hidden</code>. When line-height ≥ 1.5× and letter/word-spacing overrides are applied, text overflows the box and is clipped. (F104)</li>
       <li><span class="qa-error-tag">ERROR 2.4.11</span> <strong>focus-obscured</strong> — A <code>position:sticky</code> nav bar inside a scrollable container paints over the first link's focus ring when Tab focus moves to it. (F110)</li>
+      <li><span class="qa-error-tag">ERROR 2.1.1</span> <strong>scrollable-region-focusable</strong> — A <code>div</code> with <code>overflow-y:auto</code> and overflowing content has no <code>tabindex="0"</code>; keyboard-only users cannot scroll it.</li>
+      <li><span class="qa-error-tag">ERROR 2.5.3</span> <strong>accessible-name (Label in Name)</strong> — Buttons carry <code>aria-label</code> values that do not contain the visible button text, so speech-input commands like "click Delete account" cannot match. (F96)</li>
+      <li><span class="qa-error-tag">ERROR 1.4.13</span> <strong>hover-focus-content (auto-dismiss)</strong> — Tooltip auto-dismisses after 2 s regardless of pointer or focus position, violating the "persistent" requirement of SC 1.4.13.</li>
+      <li><span class="qa-error-tag">ERROR 1.4.11</span> <strong>focus-visible (low-contrast indicator)</strong> — Custom <code>:focus</code> style is <code>1px dotted #bfbfbf</code> on a white background — contrast ratio ≈ 1.3:1, below the 3:1 minimum for non-text visual indicators. (SC 1.4.11 / 2.4.7)</li>
     </ul></dd>
   </dl>
 </div>
 
-<h1>All Behaviour Rule Violations — 14 Rules on One Page</h1>
+<h1>All Behaviour Rule Violations — 18 Rules on One Page</h1>
 
 
 <!-- ═══════════════════════════════════════════════════════
@@ -525,6 +567,96 @@
 </div>
 
 
+<!-- ═══════════════════════════════════════════════════════
+     15. SCROLLABLE-REGION-FOCUSABLE  (WCAG 2.1.1)
+════════════════════════════════════════════════════════════ -->
+<h2>15. scrollable-region-focusable — overflow container not keyboard-reachable (SC 2.1.1)</h2>
+<div class="rule-section">
+  <!-- VIOLATION: div has overflow-y:auto and content that overflows, but no tabindex="0".
+       Keyboard-only users have no Tab stop on this region and cannot scroll it —
+       content below the visible area is permanently unreachable without a pointer. -->
+  <div class="srf-scroll-region">
+    <p>Line 1 — only the first few lines are visible without scrolling.</p>
+    <p>Line 2 — this content is hidden without scrolling.</p>
+    <p>Line 3 — this content is hidden without scrolling.</p>
+    <p>Line 4 — a keyboard user cannot reach this line.</p>
+    <p>Line 5 — a keyboard user cannot reach this line.</p>
+    <p>Line 6 — a keyboard user cannot reach this line.</p>
+    <p>Line 7 — this region needs <code>tabindex="0"</code> to be keyboard-scrollable.</p>
+  </div>
+  <p><em>Try to scroll the box above using the keyboard alone — there is no Tab stop on the region.</em></p>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     16. ACCESSIBLE-NAME — Label in Name  (WCAG 2.5.3 — F96)
+════════════════════════════════════════════════════════════ -->
+<h2>16. accessible-name — aria-label overrides visible text, breaking Label in Name (F96)</h2>
+<div class="rule-section">
+  <!-- VIOLATION SC 2.5.3: visible button text "Delete account" / "Subscribe to newsletter"
+       does not appear anywhere inside the accessible name ("Confirm action" / "Submit").
+       Speech-input users who say "click Delete account" cannot activate the button
+       because the AT-matched name is different from the visible label. -->
+  <div class="an2-row">
+    <button type="button" aria-label="Confirm action">Delete account</button>
+    <span>← <code>aria-label="Confirm action"</code> — visible label absent from accessible name</span>
+  </div>
+  <div class="an2-row">
+    <button type="button" aria-label="Submit">Subscribe to newsletter</button>
+    <span>← <code>aria-label="Submit"</code> — visible label absent from accessible name</span>
+  </div>
+  <p><em>Speech-input users say "click Delete account" or "click Subscribe to newsletter"
+     — the browser cannot match the spoken phrase to either button's accessible name.</em></p>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     17. HOVER-FOCUS-CONTENT — auto-dismissing tooltip  (WCAG 1.4.13)
+════════════════════════════════════════════════════════════ -->
+<h2>17. hover-focus-content — tooltip auto-dismisses after 2 s, cannot be kept open (SC 1.4.13)</h2>
+<div class="rule-section">
+  <!-- VIOLATION SC 1.4.13 "Persistent" requirement:
+       Content triggered on hover or focus must remain visible until:
+         (a) the pointer moves away from the trigger AND the content, or
+         (b) the user dismisses it.
+       Here the tooltip hides after a 2 000 ms timeout regardless of where the pointer or
+       focus is. Users who need to zoom in, read slowly, or take a screenshot cannot
+       keep the content open. No persistent trigger or dismiss mechanism is offered. -->
+  <p>
+    <span class="hf2-host">
+      <button type="button" id="hf2-trigger" aria-describedby="hf2-tip">More info</button>
+      <span class="hf2-tip" role="tooltip" id="hf2-tip">
+        Auto-dismisses after 2 seconds — cannot be kept open.
+      </span>
+    </span>
+  </p>
+  <p><em>Hover over or focus "More info" — the tooltip appears then disappears after 2 s
+     with no way to prevent dismissal.</em></p>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     18. FOCUS-VISIBLE — insufficient contrast focus indicator  (WCAG 1.4.11 / 2.4.7)
+════════════════════════════════════════════════════════════ -->
+<h2>18. focus-visible — 1 px dotted focus ring has insufficient contrast (SC 1.4.11 / 2.4.7)</h2>
+<div class="rule-section">
+  <!-- VIOLATION: custom :focus style is "1px dotted #bfbfbf" on a white (#fff) background.
+       Contrast ratio of #bfbfbf on #fff ≈ 1.3:1 — well below the 3:1 minimum
+       for non-text visual indicators (WCAG 1.4.11 Non-text Contrast).
+       The focus indicator is effectively invisible against the page background. -->
+  <nav aria-label="Category navigation (low-contrast focus indicator)">
+    <div class="fv2-nav">
+      <a href="#news">News</a>
+      <a href="#sport">Sport</a>
+      <a href="#tech">Technology</a>
+      <a href="#arts">Arts</a>
+    </div>
+  </nav>
+  <p><em>Tab through the links — a barely-visible 1 px dotted grey border appears
+     (contrast ≈ 1.3:1 against white, minimum is 3:1 per SC 1.4.11).</em></p>
+</div>
+
+
 <script>
   /* ── 4. flash-motion controls ── */
   var fmBox = document.getElementById('fm-box');
@@ -578,6 +710,21 @@
     mlOverlay.setAttribute('aria-hidden', 'true');
     /* MISSING: mlOpen.focus() — focus not returned to trigger */
   });
+
+  /* ── 17. hover-focus-content (auto-dismiss) ── */
+  (function () {
+    var trigger = document.getElementById('hf2-trigger');
+    var tip     = document.getElementById('hf2-tip');
+    var timer;
+    function showTip() {
+      tip.classList.add('visible');
+      clearTimeout(timer);
+      /* VIOLATION: auto-dismiss after 2 s — user cannot keep the tooltip open */
+      timer = setTimeout(function () { tip.classList.remove('visible'); }, 2000);
+    }
+    trigger.addEventListener('mouseenter', showTip);
+    trigger.addEventListener('focus',      showTip);
+  })();
 </script>
 </body>
 </html>
